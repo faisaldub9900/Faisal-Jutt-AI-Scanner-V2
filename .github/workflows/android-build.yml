@@ -118,7 +118,7 @@ jobs:
         run: |
           cd "$APP_ROOT"
           pnpm add @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
-          node -e "const fs=require('fs');fs.writeFileSync('capacitor.config.json',JSON.stringify({appId:'com.faisaljutt.aiscannerv2',appName:'Faisal Jutt AI Scanner V2',webDir:require('path').relative(process.cwd(),process.env.WEB_DIR),android:{allowMixedContent:false}},null,2))"
+          node -e "const fs=require('fs');fs.writeFileSync('capacitor.config.json',JSON.stringify({appId:'com.faisaljutt.aiscannerv2',appName:'Faisal Jutt AI Scanner V2',webDir:'dist/client',android:{allowMixedContent:false}},null,2))"
           npx cap add android
           npx cap sync android
 
