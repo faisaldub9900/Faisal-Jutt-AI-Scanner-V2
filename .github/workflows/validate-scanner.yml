@@ -39,6 +39,7 @@ jobs:
           unzip -q "$ARCHIVE" -d app
           test -f app/package.json
           test -f app/pnpm-lock.yaml
+          echo "SOURCE_ARCHIVE=$ARCHIVE" >> "$GITHUB_STEP_SUMMARY"
       - name: Install dependencies
         working-directory: app
         run: pnpm install --no-frozen-lockfile
@@ -51,3 +52,22 @@ jobs:
       - name: Unit tests
         working-directory: app
         run: pnpm test
+      - name: Upload web build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: faisal-jutt-ai-scanner-v2-web-build
+          path: |
+            app/dist/client
+            app/.netlify/vite/build
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Build summary
+        if: always()
+        run: |
+          {
+            echo "## Faisal Jutt AI Scanner V2"
+            echo "- Source archive extracted and validated."
+            echo "- Production build, TypeScript check and unit tests are required gates."
+            echo "- Web build artifact is uploaded when the configured output exists."
+            echo "- This workflow creates a web/PWA build, not a signed Android APK."
+          } >> "$GITHUB_STEP_SUMMARY"
