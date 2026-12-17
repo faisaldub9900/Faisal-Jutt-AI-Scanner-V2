@@ -147,6 +147,20 @@ jobs:
           a { -webkit-tap-highlight-color:transparent; }
           * { box-sizing:border-box; }
           @media (min-width:700px) { main { padding-left:18px!important; padding-right:18px!important; } }
+          main, main > *, main section, main article, main form { min-width:0!important; max-width:100%!important; }
+          main { overflow-x:hidden!important; }
+          main p, main li, main td, main th, main code, main pre { overflow-wrap:anywhere!important; }
+          main pre { white-space:pre-wrap!important; }
+          main table { width:100%!important; max-width:100%!important; table-layout:fixed!important; }
+          main img, main video, main canvas, main svg { max-width:100%!important; }
+          main canvas { display:block!important; }
+          main .overflow-x-auto { max-width:100%!important; }
+          main [class*="font-mono"], main [class*="whitespace-nowrap"] { overflow-wrap:anywhere!important; }
+          @media (max-width:480px) {
+            main { padding:12px 10px 100px!important; }
+            main h1 { font-size:clamp(1.25rem,5.4vw,1.65rem)!important; }
+            main h2 { font-size:clamp(1.1rem,4.8vw,1.4rem)!important; }
+          }
           CSS
           if ! grep -q 'mobile-display-fix.css' "$WEB_DIR/index.html"; then
             sed -i 's#</head>#<link rel="stylesheet" href="./mobile-display-fix.css"></head>#' "$WEB_DIR/index.html"
@@ -192,6 +206,12 @@ jobs:
                   im.save(f"res/mipmap-{density}/{name}")
           PY
           python3 /tmp/make_icon.py
+          for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            cp "res/mipmap-$density/ic_launcher.png" "res/mipmap-$density/fjj_launcher.png"
+            cp "res/mipmap-$density/ic_launcher_round.png" "res/mipmap-$density/fjj_launcher_round.png"
+          done
+          sed -i 's#android:icon="@mipmap/ic_launcher"#android:icon="@mipmap/fjj_launcher"#' ../AndroidManifest.xml
+          sed -i 's#android:roundIcon="@mipmap/ic_launcher_round"#android:roundIcon="@mipmap/fjj_launcher_round"#' ../AndroidManifest.xml
           cat > res/drawable/ic_launcher_foreground.xml <<'XML'
           <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
             <path android:fillColor="#102743" android:pathData="M18,18h72v72h-72z"/>
