@@ -117,8 +117,8 @@ jobs:
         shell: bash
         run: |
           cd "$APP_ROOT"
-          npm install --no-save @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
-          node -e "const fs=require('fs');fs.writeFileSync('capacitor.config.json',JSON.stringify({appId:'com.faisaljutt.aiscannerv2',appName:'Faisal Jutt AI Scanner V2',webDir:process.env.WEB_DIR,android:{allowMixedContent:false}},null,2))"
+          pnpm add @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          node -e "const fs=require('fs');fs.writeFileSync('capacitor.config.json',JSON.stringify({appId:'com.faisaljutt.aiscannerv2',appName:'Faisal Jutt AI Scanner V2',webDir:require('path').relative(process.cwd(),process.env.WEB_DIR),android:{allowMixedContent:false}},null,2))"
           npx cap add android
           npx cap sync android
 
