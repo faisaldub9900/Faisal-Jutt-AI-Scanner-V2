@@ -39,10 +39,23 @@ jobs:
           unzip -q "$ARCHIVE" -d app
           test -f app/package.json
           test -f app/pnpm-lock.yaml
+          test -f app/public/manifest.webmanifest
+          test -f app/public/sw.js
+          test -f app/public/icon-192.png
+          test -f app/public/icon-512.png
+          test -f app/public/apple-touch-icon.png
+          grep -q 'serviceWorker.register' app/src/components/trading/app-shell.tsx
+          grep -q 'Faisal Jutt AI Scanner V2' app/public/manifest.webmanifest
           echo "SOURCE_ARCHIVE=$ARCHIVE" >> "$GITHUB_STEP_SUMMARY"
       - name: Install dependencies
         working-directory: app
         run: pnpm install --no-frozen-lockfile
+      - name: Validate PWA manifest and offline shell
+        working-directory: app
+        run: |
+          node -e "const m=require('./public/manifest.webmanifest'); if(m.display!=='standalone'||!m.icons.some(i=>i.sizes==='192x192')||!m.icons.some(i=>i.sizes==='512x512')) process.exit(1)"
+          grep -q "caches.open" public/sw.js
+          grep -q "request.mode === 'navigate'" public/sw.js
       - name: Production build
         working-directory: app
         run: pnpm build
