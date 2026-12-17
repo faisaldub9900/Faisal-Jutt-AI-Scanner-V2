@@ -4,8 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'Faisal_Jutt_AI_Scanner_V2_DTC_Trend_Indicator.zip'
-      - 'Faisal_Jutt_AI_Scanner_V2_DTC_Trend_Indicator (1).zip'
+      - 'Faisal_Jutt_AI_Scanner_V2_DTC_Trend_Indicator*.zip'
       - '.github/workflows/validate-scanner.yml'
   workflow_dispatch:
 
@@ -26,13 +25,16 @@ jobs:
         uses: pnpm/action-setup@v4
         with:
           version: 10
-      - name: Select and extract latest source archive
+      - name: Select and extract corrected source archive
         run: |
-          if [ -f "Faisal_Jutt_AI_Scanner_V2_DTC_Trend_Indicator (1).zip" ]; then
+          ARCHIVE="Faisal_Jutt_AI_Scanner_V2_DTC_Trend_Indicator_FIXED.zip"
+          if [ ! -f "$ARCHIVE" ]; then
             ARCHIVE="Faisal_Jutt_AI_Scanner_V2_DTC_Trend_Indicator (1).zip"
-          else
+          fi
+          if [ ! -f "$ARCHIVE" ]; then
             ARCHIVE="Faisal_Jutt_AI_Scanner_V2_DTC_Trend_Indicator.zip"
           fi
+          test -f "$ARCHIVE"
           mkdir app
           unzip -q "$ARCHIVE" -d app
           test -f app/package.json
