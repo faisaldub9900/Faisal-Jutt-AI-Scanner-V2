@@ -53,7 +53,7 @@ jobs:
       - name: Validate PWA manifest and offline shell
         working-directory: app
         run: |
-          node -e "const m=require('./public/manifest.webmanifest'); if(m.display!=='standalone'||!m.icons.some(i=>i.sizes==='192x192')||!m.icons.some(i=>i.sizes==='512x512')) process.exit(1)"
+          node -e "const fs=require('node:fs'); const m=JSON.parse(fs.readFileSync('public/manifest.webmanifest','utf8')); if(m.display!=='standalone'||!m.icons.some(i=>i.sizes==='192x192')||!m.icons.some(i=>i.sizes==='512x512')) process.exit(1)"
           grep -q "caches.open" public/sw.js
           grep -q "request.mode === 'navigate'" public/sw.js
       - name: Production build
