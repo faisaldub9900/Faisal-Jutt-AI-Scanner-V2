@@ -54,6 +54,33 @@ jobs:
           echo "APP_ROOT=$APP_ROOT" >> "$GITHUB_ENV"
           echo "Using source: $APP_ROOT"
 
+      - name: Configure TanStack Start for static Android shell
+        shell: bash
+        run: |
+          CONFIG="$(find "$APP_ROOT" -maxdepth 3 -type f \\( -name 'vite.config.ts' -o -name 'vite.config.mts' -o -name 'vite.config.js' \\) | head -1)"
+          if [ -z "$CONFIG" ]; then
+            echo "Vite config not found; cannot enable SPA shell output."
+            exit 1
+          fi
+          echo "Patching $CONFIG for Capacitor static shell"
+          node - "$CONFIG" <<'NODE'
+          const fs = require('fs');
+          const file = process.argv[2];
+          let src = fs.readFileSync(file, 'utf8');
+          if (!src.includes('tanstackStart(')) throw new Error('tanstackStart plugin call not found');
+          if (src.includes('spa:')) {
+            src = src.replace(/spa:\s*\{[^}]*\}/s, "spa: { enabled: true, prerender: { outputPath: '/index.html' } }");
+          } else if (/tanstackStart\(\s*\{/.test(src)) {
+            src = src.replace(/tanstackStart\(\s*\{/, "tanstackStart({ spa: { enabled: true, prerender: { outputPath: '/index.html' } },");
+          } else if (/tanstackStart\(\s*\)/.test(src)) {
+            src = src.replace(/tanstackStart\(\s*\)/, "tanstackStart({ spa: { enabled: true, prerender: { outputPath: '/index.html' } } })");
+          } else {
+            throw new Error('Unsupported tanstackStart plugin configuration; inspect vite.config manually');
+          }
+          fs.writeFileSync(file, src);
+          console.log(src);
+          NODE
+
       - name: Install dependencies and build web app
         shell: bash
         run: |
