@@ -1,0 +1,110 @@
+name: Build Faisal Jutt AI Scanner V2 Android APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Faisal_Jutt_AI_Scanner_V2_DTC_Trend_Indicator*.zip'
+      - '.github/workflows/android-build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Extract app source
+        shell: bash
+        run: |
+          ARCHIVE="Faisal_Jutt_AI_Scanner_V2_DTC_Trend_Indicator_FIXED.zip"
+          if [ ! -f "$ARCHIVE" ]; then ARCHIVE="Faisal_Jutt_AI_Scanner_V2_DTC_Trend_Indicator (1).zip"; fi
+          if [ ! -f "$ARCHIVE" ]; then ARCHIVE="Faisal_Jutt_AI_Scanner_V2_DTC_Trend_Indicator.zip"; fi
+          test -f "$ARCHIVE"
+          mkdir app
+          unzip -q "$ARCHIVE" -d app
+          PACKAGE_JSON="$(find app -name package.json -type f -not -path '*/node_modules/*' | head -1)"
+          test -n "$PACKAGE_JSON"
+          APP_ROOT="$(dirname "$PACKAGE_JSON")"
+          echo "APP_ROOT=$APP_ROOT" >> "$GITHUB_ENV"
+          echo "Using source: $APP_ROOT"
+
+      - name: Install dependencies and build web app
+        shell: bash
+        run: |
+          pnpm --dir "$APP_ROOT" install --no-frozen-lockfile
+          pnpm --dir "$APP_ROOT" build
+
+      - name: Locate built web assets
+        shell: bash
+        run: |
+          WEB_INDEX="$(find "$APP_ROOT" -type f -name index.html \
+            -not -path '*/node_modules/*' \
+            -not -path '*/.git/*' \
+            | grep -E '/(dist|build|www|public)/' | head -1)"
+          if [ -z "$WEB_INDEX" ]; then
+            echo "No built index.html found in dist/build/www/public output."
+            find "$APP_ROOT" -maxdepth 4 -type f -name index.html -print
+            exit 1
+          fi
+          WEB_DIR="$(dirname "$WEB_INDEX")"
+          echo "WEB_DIR=$WEB_DIR" >> "$GITHUB_ENV"
+          echo "Capacitor webDir: $WEB_DIR"
+          test -f "$WEB_DIR/index.html"
+
+      - name: Add Capacitor Android runtime
+        shell: bash
+        run: |
+          cd "$APP_ROOT"
+          npm install --no-save @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          node -e "const fs=require('fs');fs.writeFileSync('capacitor.config.json',JSON.stringify({appId:'com.faisaljutt.aiscannerv2',appName:'Faisal Jutt AI Scanner V2',webDir:process.env.WEB_DIR,android:{allowMixedContent:false}},null,2))"
+          npx cap add android
+          npx cap sync android
+
+      - name: Build installable debug APK
+        shell: bash
+        run: |
+          cd "$APP_ROOT/android"
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+          test -f app/build/outputs/apk/debug/app-debug.apk
+          mkdir -p "$GITHUB_WORKSPACE/output"
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/output/Faisal-Jutt-AI-Scanner-V2-debug.apk"
+
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Faisal-Jutt-AI-Scanner-V2-Android-APK
+          path: output/Faisal-Jutt-AI-Scanner-V2-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Build summary
+        if: always()
+        run: |
+          echo "## Faisal Jutt AI Scanner V2 Android" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Attempts a Capacitor Android debug APK build." >> "$GITHUB_STEP_SUMMARY"
+          echo "- This is an installable test APK; it is not a Play Store signed release." >> "$GITHUB_STEP_SUMMARY"
