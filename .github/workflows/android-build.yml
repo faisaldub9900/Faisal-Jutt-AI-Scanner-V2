@@ -58,9 +58,9 @@ jobs:
         shell: bash
         run: |
           echo "=== SOURCE FILES ==="
-          find "$APP_ROOT" -maxdepth 5 -type f \\( -name '*.tsx' -o -name '*.ts' -o -name '*.css' -o -name '*.svg' -o -name '*.png' -o -name '*.webp' \\) -not -path '*/node_modules/*' | head -250
+          find "$APP_ROOT" -maxdepth 6 -type f | grep -E '\.(tsx|ts|css|svg|png|webp)$' | grep -v '/node_modules/' | head -250 || true
           echo "=== BRAND AND DTC REFERENCES ==="
-          grep -RniE 'DTC 1\\.3\\.6|EMA 3 / 5|SMC & AI Chart Scanner|Jenixa|logo|icon|Trend Scanner' "$APP_ROOT" --include='*.tsx' --include='*.ts' --include='*.css' --exclude-dir=node_modules | head -250 || true
+          grep -RniE 'DTC|EMA|SMC|Jenixa|logo|icon|Trend Scanner' "$APP_ROOT" --include='*.tsx' --include='*.ts' --include='*.css' --exclude-dir=node_modules | head -250 || true
 
       - name: Configure TanStack Start for static Android shell
         shell: bash
