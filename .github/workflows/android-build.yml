@@ -67,12 +67,21 @@ jobs:
             -not -path '*/node_modules/*' \
             -not -path '*/.git/*' \
             | grep -E '/(dist|build|www|public)/' | head -1)"
-          if [ -z "$WEB_INDEX" ]; then
-            echo "No built index.html found in dist/build/www/public output."
-            find "$APP_ROOT" -maxdepth 4 -type f -name index.html -print
+          if [ -n "$WEB_INDEX" ]; then
+            WEB_DIR="$(dirname "$WEB_INDEX")"
+          elif [ -d "$APP_ROOT/dist/client" ]; then
+            WEB_DIR="$APP_ROOT/dist/client"
+            echo "TanStack Start client output found; listing files:"
+            find "$WEB_DIR" -maxdepth 3 -type f | head -100
+            if [ ! -f "$WEB_DIR/index.html" ]; then
+              echo "Client bundle has no index.html; cannot package an SSR-only build as a standalone Capacitor app."
+              exit 1
+            fi
+          else
+            echo "No static web output directory found."
+            find "$APP_ROOT" -maxdepth 5 -type f -name index.html -print
             exit 1
           fi
-          WEB_DIR="$(dirname "$WEB_INDEX")"
           echo "WEB_DIR=$WEB_DIR" >> "$GITHUB_ENV"
           echo "Capacitor webDir: $WEB_DIR"
           test -f "$WEB_DIR/index.html"
