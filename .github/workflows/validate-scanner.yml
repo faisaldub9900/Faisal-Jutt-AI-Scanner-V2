@@ -1,0 +1,45 @@
+name: Validate Faisal Jutt AI Scanner V2
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Faisal_Jutt_AI_Scanner_V2_DTC_Trend_Indicator.zip'
+      - '.github/workflows/validate-scanner.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - name: Extract source archive
+        run: |
+          mkdir app
+          unzip -q Faisal_Jutt_AI_Scanner_V2_DTC_Trend_Indicator.zip -d app
+          test -f app/package.json
+          test -f app/pnpm-lock.yaml
+      - name: Install dependencies
+        working-directory: app
+        run: pnpm install --no-frozen-lockfile
+      - name: Production build
+        working-directory: app
+        run: pnpm build
+      - name: TypeScript validation
+        working-directory: app
+        run: pnpm typecheck
+      - name: Unit tests
+        working-directory: app
+        run: pnpm test
