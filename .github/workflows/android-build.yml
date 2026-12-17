@@ -153,7 +153,13 @@ jobs:
           main pre { white-space:pre-wrap!important; }
           main table { width:100%!important; max-width:100%!important; table-layout:fixed!important; }
           main img, main video, main canvas, main svg { max-width:100%!important; }
-          main canvas { display:block!important; }
+          main canvas { display:block!important; width:100%!important; max-width:100%!important; height:auto!important; }
+          /* Keep chart surfaces inside the phone viewport without horizontal clipping. */
+          main svg[viewBox] { max-width:100%!important; }
+          main .recharts-responsive-container, main .recharts-wrapper, main .recharts-surface,
+          main .chart-container, main [data-chart] { width:100%!important; max-width:100%!important; min-width:0!important; }
+          main .recharts-surface { overflow:visible!important; }
+          main [class*="chart"] { min-width:0!important; max-width:100%!important; }
           /* Wrap the OHLC and 11 EMA labels above the DTC chart instead of letting them run off-screen. */
           main .num { min-width:0!important; max-width:100%!important; flex-wrap:wrap!important; white-space:normal!important; }
           main .num > span:last-child { display:flex!important; flex-wrap:wrap!important; margin-left:0!important; gap:4px 8px!important; }
@@ -229,14 +235,19 @@ jobs:
             <path android:fillColor="#091226" android:pathData="M0,0h108v108h-108z"/>
           </vector>
           XML
-          cat > res/mipmap-anydpi-v26/ic_launcher.xml <<'XML'
+          cat > res/mipmap-anydpi-v26/fjj_launcher.xml <<'XML'
           <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
             <background android:drawable="@drawable/ic_launcher_background"/>
             <foreground android:drawable="@drawable/ic_launcher_foreground"/>
           </adaptive-icon>
           XML
-          cp res/mipmap-anydpi-v26/ic_launcher.xml res/mipmap-anydpi-v26/ic_launcher_round.xml
-          echo "Created custom launcher icons for all Android densities."
+          cp res/mipmap-anydpi-v26/fjj_launcher.xml res/mipmap-anydpi-v26/fjj_launcher_round.xml
+          # Keep legacy PNGs and Android 8+ adaptive icons under the exact manifest resource name.
+          test -f res/mipmap-mdpi/fjj_launcher.png
+          test -f res/mipmap-anydpi-v26/fjj_launcher.xml
+          grep -q 'android:icon="@mipmap/fjj_launcher"' AndroidManifest.xml
+          grep -q 'android:roundIcon="@mipmap/fjj_launcher_round"' AndroidManifest.xml
+          echo "Created green/pink launcher icons for legacy and adaptive Android launchers."
       
       - name: Build installable debug APK
         shell: bash
