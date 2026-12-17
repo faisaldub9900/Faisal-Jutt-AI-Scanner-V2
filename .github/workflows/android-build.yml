@@ -57,7 +57,7 @@ jobs:
       - name: Configure TanStack Start for static Android shell
         shell: bash
         run: |
-          CONFIG="$(find "$APP_ROOT" -maxdepth 3 -type f \\( -name 'vite.config.ts' -o -name 'vite.config.mts' -o -name 'vite.config.js' \\) | head -1)"
+          CONFIG="$(find "$APP_ROOT" -maxdepth 3 -type f -name 'vite.config.*' | head -1)"
           if [ -z "$CONFIG" ]; then
             echo "Vite config not found; cannot enable SPA shell output."
             exit 1
