@@ -330,13 +330,13 @@ jobs:
               icon.save(f"res/mipmap-{density}/fjj_launcher.png",optimize=True)
               icon.save(f"res/mipmap-{density}/fjj_launcher_round.png",optimize=True)
           bg=Image.new("RGB",(108,108),(9,13,24))
-          bg.save("res/drawable/ic_launcher_background.png")
-          src.resize((108,108),Image.Resampling.LANCZOS).save("res/drawable/ic_launcher_foreground.png",optimize=True)
+          bg.save("res/drawable/fjj_launcher_background.png")
+          src.resize((108,108),Image.Resampling.LANCZOS).save("res/drawable/fjj_launcher_foreground.png",optimize=True)
           PY
           cat > res/mipmap-anydpi-v26/fjj_launcher.xml <<'XML'
           <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-            <background android:drawable="@drawable/ic_launcher_background"/>
-            <foreground android:drawable="@drawable/ic_launcher_foreground"/>
+            <background android:drawable="@drawable/fjj_launcher_background"/>
+            <foreground android:drawable="@drawable/fjj_launcher_foreground"/>
           </adaptive-icon>
           XML
           cp res/mipmap-anydpi-v26/fjj_launcher.xml res/mipmap-anydpi-v26/fjj_launcher_round.xml
