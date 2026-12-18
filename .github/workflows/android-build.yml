@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   android:
@@ -61,6 +61,25 @@ jobs:
           find "$APP_ROOT" -maxdepth 6 -type f | grep -E '\.(tsx|ts|css|svg|png|webp)$' | grep -v '/node_modules/' | head -250 || true
           echo "=== BRAND AND DTC REFERENCES ==="
           grep -RniE 'DTC|EMA|SMC|Jenixa|logo|icon|Trend Scanner' "$APP_ROOT" --include='*.tsx' --include='*.ts' --include='*.css' --exclude-dir=node_modules | head -250 || true
+
+      - name: Publish extracted editable source for direct repair
+        shell: bash
+        run: |
+          mkdir -p source
+          cp -a "$APP_ROOT/src" source/
+          cp "$APP_ROOT/package.json" source/package.json
+          for FILE in pnpm-lock.yaml vite.config.ts tsconfig.json; do
+            if [ -f "$APP_ROOT/$FILE" ]; then cp "$APP_ROOT/$FILE" "source/$FILE"; fi
+          done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add source
+          if git diff --cached --quiet; then
+            echo "Editable source snapshot is already current."
+          else
+            git commit -m "Publish extracted app source for direct maintenance"
+            git push origin HEAD:main
+          fi
 
       - name: Inspect DTC and chart source for mobile fixes
         shell: bash
