@@ -274,7 +274,7 @@ jobs:
         run: |
           cd "$APP_ROOT/android/app/src/main"
           python3 -m pip install --quiet pillow
-          ICON="$GITHUB_WORKSPACE/assets/jenixa-3d-icon.png"
+          ICON="$GITHUB_WORKSPACE/assets/jenixa-3d-icon.jpg"
           test -s "$ICON"
           mkdir -p res/mipmap-mdpi res/mipmap-hdpi res/mipmap-xhdpi res/mipmap-xxhdpi res/mipmap-xxxhdpi res/mipmap-anydpi-v26 res/drawable
           python3 - "$ICON" <<'PY'
