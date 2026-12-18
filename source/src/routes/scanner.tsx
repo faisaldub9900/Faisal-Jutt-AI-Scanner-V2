@@ -88,7 +88,7 @@ function ScannerScreen() {
     <section className="space-y-3 rounded-2xl border bg-card p-3">
       <div className="flex items-center gap-2"><Crosshair className="size-4 text-primary"/><h2 className="font-display text-lg font-bold">Smart Money Concepts · Chart</h2></div>
       <p className="text-xs text-muted-foreground">Detected zones are drawn directly over the candlesticks. Feed: {feed.status === 'live' ? 'LIVE market data' : 'SIMULATED fallback data'}.</p>
-      <CandleChart candles={candles} series={series} digits={inst.digits} theme={settings.theme} showEma200={true} customEmaPeriods={settings.emaPeriods} emaColors={settings.emaColors} smcZones={zones} />
+      <CandleChart candles={candles} series={series} digits={inst.digits} theme={settings.theme} showEma200={true} customEmaPeriods={[9, 21, 200]} smcZones={zones} />
     </section>
     <section className="space-y-3 rounded-2xl border bg-card p-3">
       <div className="flex items-center gap-2"><Crosshair className="size-4 text-primary"/><h2 className="font-display text-lg font-bold">Smart Money Concepts · Zones</h2></div>

@@ -221,12 +221,12 @@ function SettingsScreen() {
         </Row>
         <div className="space-y-2">
           <Label>Custom EMA periods</Label>
-          <div className="space-y-2">{settings.emaPeriods.map(period => <div key={period} className="flex items-center gap-3 rounded-xl border p-2.5"><span className="min-w-16 text-sm font-semibold">EMA {period}</span><label className="ml-auto flex items-center gap-2 text-xs text-muted-foreground">Line color <input aria-label={`EMA ${period} color`} type="color" value={settings.emaColors?.[String(period)] ?? '#e879f9'} onChange={e => updateSettings({ emaColors: { ...(settings.emaColors ?? {}), [String(period)]: e.target.value } })} className="h-9 w-12 cursor-pointer rounded border bg-transparent p-0.5" /></label><button type="button" aria-label={`Remove EMA ${period}`} className="rounded-lg px-2 py-1 font-bold text-destructive" onClick={() => { const next = settings.emaPeriods.filter(p => p !== period); updateSettings({ emaPeriods: next }) }}>Delete</button></div>)}</div>
+          <div className="flex flex-wrap gap-2">{settings.emaPeriods.map(period => <span key={period} className="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs">EMA {period}<button type="button" aria-label={`Remove EMA ${period}`} className="font-bold text-destructive" onClick={() => updateSettings({ emaPeriods: settings.emaPeriods.filter(p => p !== period) })}>×</button></span>)}</div>
           <div className="flex gap-2">
             <Input aria-label="New EMA period" type="number" min="1" max="500" value={emaDraft} onChange={e => setEmaDraft(e.target.value)} className="num" />
-            <Button type="button" variant="outline" onClick={() => { const n = Number(emaDraft); if (Number.isInteger(n) && n > 0 && n <= 500 && !settings.emaPeriods.includes(n)) { updateSettings({ emaPeriods: [...settings.emaPeriods, n].sort((a,b)=>a-b), emaColors: { ...(settings.emaColors ?? {}), [String(n)]: '#e879f9' } }); setEmaDraft('') } }}>Add EMA</Button>
+            <Button type="button" variant="outline" onClick={() => { const n = Number(emaDraft); if (Number.isInteger(n) && n > 0 && n <= 500 && !settings.emaPeriods.includes(n)) { updateSettings({ emaPeriods: [...settings.emaPeriods, n].sort((a,b)=>a-b) }); setEmaDraft('') } }}>Add EMA</Button>
           </div>
-          <p className="text-[11px] text-muted-foreground">Add or remove EMA periods and choose an individual color for every line. Settings are saved on this device.</p>
+          <p className="text-[11px] text-muted-foreground">Select any EMA period from 1 to 500. Chart timeframe is selected on the main Signals page.</p>
         </div>
         <div>
           <div className="flex items-center justify-between">
