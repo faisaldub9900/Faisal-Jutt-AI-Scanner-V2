@@ -70,6 +70,37 @@ jobs:
             if [ -f "$APP_ROOT/$FILE" ]; then sed -n '1,520p' "$APP_ROOT/$FILE"; else echo "MISSING"; fi
           done
 
+      - name: Fix Android WebView chart colors and mobile safe area
+        shell: bash
+        run: |
+          python3 - "$APP_ROOT/src/components/trading/candle-chart.tsx" <<'PY'
+          import re, sys
+          from pathlib import Path
+          p = Path(sys.argv[1])
+          src = p.read_text()
+          pattern = r"function readColors\(el: HTMLElement\) \{.*?\n\}"
+          replacement = """function readColors(_el: HTMLElement) {
+            // Android WebViews can reject CSS oklch() when passed to Canvas.
+            return {
+              bull: '#22c55e',
+              bear: '#ef4444',
+              grid: 'rgba(148,163,184,0.20)',
+              text: '#cbd5e1',
+              fg: '#f8fafc',
+              bg: '#ffffff',
+              ema9: '#fbbf24',
+              ema21: '#60a5fa',
+              ema200: '#c084fc',
+              border: 'rgba(148,163,184,0.42)',
+            }
+          }"""
+          updated, count = re.subn(pattern, lambda _: replacement, src, count=1, flags=re.S)
+          if count != 1:
+              raise SystemExit('Could not safely locate readColors() in candle-chart.tsx')
+          p.write_text(updated)
+          print('Patched Canvas colors to Android WebView-compatible sRGB values.')
+          PY
+
       - name: Configure TanStack Start for static Android shell
         shell: bash
         run: |
@@ -142,7 +173,7 @@ jobs:
           header > div { display:flex!important; align-items:center!important; gap:10px!important; padding:10px 14px!important; min-height:58px; }
           header a { color:inherit!important; text-decoration:none!important; }
           header img { display:block; width:42px!important; height:42px!important; max-width:42px!important; object-fit:contain!important; }
-          main { display:block!important; width:100%!important; max-width:760px!important; margin:0 auto!important; padding:14px 12px 104px!important; box-sizing:border-box!important; }
+          main { display:block!important; width:100%!important; max-width:760px!important; min-height:calc(100dvh - 64px)!important; margin:0 auto!important; padding:14px 12px calc(168px + env(safe-area-inset-bottom))!important; box-sizing:border-box!important; }
           nav[aria-label="Main"], body nav { position:fixed!important; inset:auto 0 0!important; z-index:100!important; width:100%!important; background:rgba(20,21,28,.98)!important; border-top:1px solid #373844!important; padding-bottom:env(safe-area-inset-bottom)!important; }
           nav ul { display:grid!important; grid-template-columns:repeat(5,minmax(0,1fr))!important; width:100%!important; max-width:760px!important; margin:0 auto!important; padding:0!important; list-style:none!important; }
           nav li { min-width:0!important; }
@@ -175,7 +206,7 @@ jobs:
           main .overflow-x-auto { max-width:100%!important; }
           main [class*="font-mono"], main [class*="whitespace-nowrap"] { overflow-wrap:anywhere!important; }
           @media (max-width:480px) {
-            main { padding:12px 10px 100px!important; }
+            main { padding:12px 10px calc(168px + env(safe-area-inset-bottom))!important; }
             main h1 { font-size:clamp(1.25rem,5.4vw,1.65rem)!important; }
             main h2 { font-size:clamp(1.1rem,4.8vw,1.4rem)!important; }
           }
