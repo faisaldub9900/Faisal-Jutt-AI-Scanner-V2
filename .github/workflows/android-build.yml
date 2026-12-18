@@ -182,32 +182,29 @@ jobs:
           echo "Capacitor webDir: $WEB_DIR"
           test -f "$WEB_DIR/index.html"
 
-      - name: Repair mobile display and ensure stylesheet is packaged
+      - name: Preserve app themes and repair mobile viewport
         shell: bash
         run: |
           test -f "$WEB_DIR/index.html"
           cat > "$WEB_DIR/mobile-display-fix.css" <<'CSS'
-          :root { color-scheme: dark; }
+          /* Layout-only fixes: do not force colors, color-scheme, or theme backgrounds. */
           html, body { margin:0!important; min-height:100%!important; width:100%!important; overflow-x:hidden!important; }
-          body { background:#101116!important; color:#f5f5f7!important; font-family:Arial,system-ui,sans-serif!important; -webkit-text-size-adjust:100%; }
+          body { -webkit-text-size-adjust:100%; }
           body > div { min-height:100dvh; width:100%; }
-          header { position:sticky; top:0; z-index:50; width:100%; background:rgba(16,17,22,.96)!important; border-bottom:1px solid #30313a!important; }
+          header { position:sticky; top:0; z-index:50; width:100%; }
           header > div { display:flex!important; align-items:center!important; gap:10px!important; padding:10px 14px!important; min-height:58px; }
-          header a { color:inherit!important; text-decoration:none!important; }
+          header a { text-decoration:none!important; }
           header img { display:block; width:42px!important; height:42px!important; max-width:42px!important; object-fit:contain!important; }
           main { display:block!important; width:100%!important; max-width:760px!important; min-height:calc(100dvh - 64px)!important; margin:0 auto!important; padding:14px 12px calc(168px + env(safe-area-inset-bottom))!important; box-sizing:border-box!important; }
-          nav[aria-label="Main"], body nav { position:fixed!important; inset:auto 0 0!important; z-index:100!important; width:100%!important; background:rgba(20,21,28,.98)!important; border-top:1px solid #373844!important; padding-bottom:env(safe-area-inset-bottom)!important; }
+          nav[aria-label="Main"], body nav { position:fixed!important; inset:auto 0 0!important; z-index:100!important; width:100%!important; padding-bottom:env(safe-area-inset-bottom)!important; }
           nav ul { display:grid!important; grid-template-columns:repeat(5,minmax(0,1fr))!important; width:100%!important; max-width:760px!important; margin:0 auto!important; padding:0!important; list-style:none!important; }
           nav li { min-width:0!important; }
-          nav a { display:flex!important; flex-direction:column!important; align-items:center!important; justify-content:center!important; gap:4px!important; min-height:58px!important; padding:6px 2px!important; color:#aeb0bd!important; text-decoration:none!important; font-size:11px!important; line-height:1.2!important; }
-          nav a[data-status="active"] { color:#e879d8!important; }
+          nav a { display:flex!important; flex-direction:column!important; align-items:center!important; justify-content:center!important; gap:4px!important; min-height:58px!important; padding:6px 2px!important; text-decoration:none!important; font-size:11px!important; line-height:1.2!important; }
           button, select, input { font:inherit; max-width:100%; }
-          button { cursor:pointer; }
           img, svg, canvas { max-width:100%; }
           h1 { font-size:clamp(1.35rem,5vw,2rem)!important; line-height:1.2!important; }
           a { -webkit-tap-highlight-color:transparent; }
           * { box-sizing:border-box; }
-          @media (min-width:700px) { main { padding-left:18px!important; padding-right:18px!important; } }
           main, main > *, main section, main article, main form { min-width:0!important; max-width:100%!important; }
           main { overflow-x:hidden!important; }
           main p, main li, main td, main th, main code, main pre { overflow-wrap:anywhere!important; }
@@ -215,13 +212,11 @@ jobs:
           main table { width:100%!important; max-width:100%!important; table-layout:fixed!important; }
           main img, main video, main canvas, main svg { max-width:100%!important; }
           main canvas { display:block!important; width:100%!important; max-width:100%!important; height:auto!important; }
-          /* Keep chart surfaces inside the phone viewport without horizontal clipping. */
           main svg[viewBox] { max-width:100%!important; }
           main .recharts-responsive-container, main .recharts-wrapper, main .recharts-surface,
           main .chart-container, main [data-chart] { width:100%!important; max-width:100%!important; min-width:0!important; }
           main .recharts-surface { overflow:visible!important; }
           main [class*="chart"] { min-width:0!important; max-width:100%!important; }
-          /* Wrap the OHLC and 11 EMA labels above the DTC chart instead of letting them run off-screen. */
           main .num { min-width:0!important; max-width:100%!important; flex-wrap:wrap!important; white-space:normal!important; }
           main .num > span:last-child { display:flex!important; flex-wrap:wrap!important; margin-left:0!important; gap:4px 8px!important; }
           main .num > span:last-child > span { flex:0 0 auto!important; }
@@ -236,7 +231,9 @@ jobs:
           if ! grep -q 'mobile-display-fix.css' "$WEB_DIR/index.html"; then
             sed -i 's#</head>#<link rel="stylesheet" href="./mobile-display-fix.css"></head>#' "$WEB_DIR/index.html"
           fi
-          echo "Added a mobile-first display safety stylesheet to the packaged app."
+          echo "Added viewport-only CSS; app-selected Light/White and Dark/Black themes remain in control."
+          echo "=== EMAIL/THEME SOURCE LOCATIONS ==="
+          grep -RniE 'email|theme|darkMode|lightMode|setTheme|addEmail|removeEmail' "$APP_ROOT/src" --include='*.tsx' --include='*.ts' --include='*.css' --exclude-dir=node_modules | head -300 || true
 
       - name: Add Capacitor Android runtime
         shell: bash
