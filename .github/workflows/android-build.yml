@@ -62,6 +62,14 @@ jobs:
           echo "=== BRAND AND DTC REFERENCES ==="
           grep -RniE 'DTC|EMA|SMC|Jenixa|logo|icon|Trend Scanner' "$APP_ROOT" --include='*.tsx' --include='*.ts' --include='*.css' --exclude-dir=node_modules | head -250 || true
 
+      - name: Inspect DTC and chart source for mobile fixes
+        shell: bash
+        run: |
+          for FILE in src/components/trading/dtc-indicator.tsx src/components/trading/candle-chart.tsx src/routes/scanner.tsx src/styles.css src/components/trading/logo.tsx; do
+            echo "===== SOURCE: $FILE ====="
+            if [ -f "$APP_ROOT/$FILE" ]; then sed -n '1,520p' "$APP_ROOT/$FILE"; else echo "MISSING"; fi
+          done
+
       - name: Configure TanStack Start for static Android shell
         shell: bash
         run: |
