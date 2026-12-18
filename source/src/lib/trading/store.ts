@@ -16,6 +16,7 @@ export interface Settings {
   minConfidence: number
   showEma200: boolean
   emaPeriods: number[]
+  emaColors: Record<string, string>
   chartTimeframe: string
   showSmcOnChart: boolean
   whatsappEnabled: boolean
@@ -79,6 +80,7 @@ const DEFAULT_STATE: AppState = {
     minConfidence: 65,
     showEma200: true,
     emaPeriods: [9, 21, 200],
+    emaColors: { '9': '#22c55e', '21': '#f59e0b', '50': '#3b82f6', '100': '#a855f7', '200': '#ef4444' },
     chartTimeframe: '1m',
     showSmcOnChart: true,
     whatsappEnabled: false,
