@@ -105,29 +105,22 @@ jobs:
         shell: bash
         run: |
           python3 - "$APP_ROOT/src/components/trading/dtc-indicator.tsx" <<'PY'
-          import re, sys
+          import sys
           from pathlib import Path
           p = Path(sys.argv[1])
           src = p.read_text()
-          pattern = r"(?m)^(?P<indent>\\s*)const bullish = .*?\\n(?P=indent)const bearish = .*?\\n(?P=indent)const direction = bullish \\? 'BUY' : bearish \\? 'SELL' : 'WAIT'$"
-          def repl(m):
-              indent = m.group('indent')
-              return "\\n".join([
-                  indent + "const bullish = values.length === RIBBON.length && values.every((v, n) => n === 0 || v <= values[n - 1]) && candle.close > values[0]",
-                  indent + "const bearish = values.length === RIBBON.length && values.every((v, n) => n === 0 || v >= values[n - 1]) && candle.close < values[0]",
-                  indent + "// Secondary confirmation on the completed candle while the full ribbon transitions.",
-                  indent + "const fast8 = ema(closes, 8)[i]",
-                  indent + "const slow21 = ema(closes, 21)[i]",
-                  indent + "const fastBull = fast8 != null && slow21 != null && fast8 > slow21 && candle.close > fast8",
-                  indent + "const fastBear = fast8 != null && slow21 != null && fast8 < slow21 && candle.close < fast8",
-                  indent + "const direction = bullish || (!bearish && fastBull) ? 'BUY' : bearish || (!bullish && fastBear) ? 'SELL' : 'WAIT'",
-              ])
-          src, count = re.subn(pattern, repl, src, count=1)
-          if count != 1:
-              raise SystemExit('Expected DTC direction block was not found; refusing unsafe patch.')
-          # Make the green target / red stop overlay easier to distinguish on a phone.
+          old = "    const direction = bullish ? 'BUY' : bearish ? 'SELL' : 'WAIT'"
+          new = """    // Secondary confirmation on the last completed candle while the full EMA ribbon transitions.
+              const fast8 = ema(closes, 8)[i]
+              const slow21 = ema(closes, 21)[i]
+              const fastBull = fast8 != null && slow21 != null && fast8 > slow21 && candle.close > fast8
+              const fastBear = fast8 != null && slow21 != null && fast8 < slow21 && candle.close < fast8
+              const direction = bullish || (!bearish && fastBull) ? 'BUY' : bearish || (!bullish && fastBear) ? 'SELL' : 'WAIT'"""
+          if old not in src:
+              raise SystemExit('Expected DTC direction line was not found; refusing unsafe patch.')
+          src = src.replace(old, new, 1)
           p.write_text(src)
-          print('DTC now retains a confirmed closed-candle EMA 8/21 setup during ribbon transitions; risk/reward overlay stays visible for BUY/SELL only.')
+          print('DTC completed-candle EMA 8/21 confirmation patch applied.')
           PY
 
       - name: Configure TanStack Start for static Android shell
