@@ -79,6 +79,10 @@ jobs:
             echo "Editable source snapshot is already current."
           else
             git commit -m "Publish extracted app source for direct maintenance"
+            # Another workflow or user commit may land while this build is running.
+            # Rebase the generated source snapshot onto the latest main before pushing.
+            git fetch origin main
+            git rebase origin/main
             git push origin HEAD:main
           fi
 
