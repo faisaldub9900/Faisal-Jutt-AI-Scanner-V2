@@ -6,6 +6,7 @@ on:
     paths:
       - 'Faisal_Jutt_AI_Scanner_V2_DTC_Trend_Indicator*.zip'
       - '.github/workflows/android-build.yml'
+      - 'source/**'
   workflow_dispatch:
 
 permissions:
