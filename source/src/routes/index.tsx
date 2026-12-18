@@ -158,6 +158,7 @@ function SignalsScreen() {
               theme={settings.theme}
               showEma200={settings.showEma200}
               customEmaPeriods={settings.emaPeriods}
+              emaColors={settings.emaColors}
               smcZones={chartZones}
               markers={markers}
             />
