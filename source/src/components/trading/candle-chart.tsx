@@ -18,6 +18,7 @@ interface Props {
   showEma200: boolean
   markers?: ChartMarker[]
   customEmaPeriods?: number[]
+  emaColors?: Record<string, string>
   ribbonDirection?: 'BUY' | 'SELL' | 'WAIT'
   smcZones?: SmcZone[]
   tradePlan?: { direction: 'BUY' | 'SELL'; entry: number; stop: number; targets: number[] }
@@ -42,7 +43,7 @@ function readColors(el: HTMLElement) {
   }
 }
 
-export function CandleChart({ candles, series, digits, theme, showEma200, markers = [], customEmaPeriods = [9, 21, 200], ribbonDirection = 'WAIT', smcZones = [], tradePlan }: Props) {
+export function CandleChart({ candles, series, digits, theme, showEma200, markers = [], customEmaPeriods = [9, 21, 200], emaColors = {}, ribbonDirection = 'WAIT', smcZones = [], tradePlan }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [visible, setVisible] = useState(60)
@@ -231,10 +232,9 @@ export function CandleChart({ candles, series, digits, theme, showEma200, marker
       ctx.stroke()
       ctx.lineWidth = 1
     }
-    const palette = [c.ema9, c.ema21, c.ema200, '#e879f9', '#f59e0b', '#22d3ee', '#a3e635']
-    customEma.forEach((item, index) => {
-      const ribbonColor = ribbonDirection === 'BUY' ? '#16a34a' : ribbonDirection === 'SELL' ? '#dc2626' : palette[index % palette.length]
-      line(item.values, ribbonColor, py, ribbonDirection === 'WAIT' ? 1.1 : 1.45)
+    customEma.forEach((item) => {
+      const selectedColor = emaColors[String(item.period)] || (item.period === 9 ? c.ema9 : item.period === 21 ? c.ema21 : item.period === 200 ? c.ema200 : '#e879f9')
+      line(item.values, selectedColor, py, 1.45)
     })
 
     // signal markers
@@ -336,7 +336,7 @@ export function CandleChart({ candles, series, digits, theme, showEma200, marker
         ctx.fillText(p.toFixed(digits), plotW + 5, cross.y)
       }
     }
-  }, [candles, series, size, start, end, off, step, plotW, digits, theme, showEma200, markers, cross, hoverIdx, customEma, smcZones, ribbonDirection])
+  }, [candles, series, size, start, end, off, step, plotW, digits, theme, showEma200, markers, cross, hoverIdx, customEma, emaColors, smcZones, ribbonDirection])
 
   const onPointerDown = (e: React.PointerEvent) => {
     ;(e.target as HTMLElement).setPointerCapture(e.pointerId)
